@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>einzahlen_ — Guthaben aufladen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap');
+
+  :root{
+    --bg: #0b0e14;
+    --bg-elev: #12161f;
+    --surface: #171c28;
+    --surface-hi: #1f2534;
+    --border: #262c3d;
+    --gold: #f5b942;
+    --gold-dim: #cf9a2e;
+    --violet: #7c5cfc;
+    --text: #edeff4;
+    --text-muted: #8a93a6;
+    --text-faint: #565f74;
+    --radius: 10px;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3, .display{
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow::before{
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--gold);
+    display: inline-block;
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  a{ color: inherit; text-decoration: none; }
+
+  .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* Background texture */
+  body::before{
+    content:'';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(124,92,252,0.14), transparent 40%),
+      radial-gradient(circle at 85% 0%, rgba(245,185,66,0.10), transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  header{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(11,14,20,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 28px;
+    max-width: 1120px; margin: 0 auto;
+  }
+  .logo{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .cursor{
+    color: var(--gold);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .nav-links{ display:flex; gap: 32px; }
+  .nav-links a{
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color .15s;
+  }
+  .nav-links a:hover{ color: var(--text); }
+
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary{
+    background: linear-gradient(180deg, #ffcb63, var(--gold-dim));
+    color: #201404;
+  }
+  .btn-primary:hover{ transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,185,66,0.28); }
+  .btn-ghost{
+    border-color: var(--border);
+    color: var(--text);
+    background: var(--surface);
+  }
+  .btn-ghost:hover{ border-color: var(--gold-dim); }
+
+  /* HERO */
+  .hero{
+    position: relative; z-index:1;
+    padding: 96px 0 70px;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .hero h1{
+    font-size: 48px;
+    line-height: 1.08;
+    margin: 18px 0 20px;
+  }
+  .hero h1 .hl{
+    background: linear-gradient(90deg, var(--gold), #ffe1a3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.lead{
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin-bottom: 32px;
+  }
+  .hero-cta{ display:flex; gap:14px; flex-wrap: wrap; }
+
+  .trust-row{
+    margin-top: 34px;
+    display:flex; gap: 28px; flex-wrap: wrap;
+  }
+  .trust-item{ font-size: 13px; color: var(--text-faint); display:flex; align-items:center; gap:8px; }
+  .trust-item svg{ flex-shrink:0; }
+
+  /* Signature: coin stack counter */
+  .stack-card{
+    position: relative;
+    background: linear-gradient(180deg, var(--surface-hi), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 34px 30px 30px;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .stack-card .label{
+    font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .stack-total{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 40px;
+    color: var(--gold);
+    display:flex; align-items:baseline; gap: 8px;
+  }
+  .stack-total span.unit{ font-size: 15px; color: var(--text-muted); font-weight: 500; }
+
+  .ingots{ display:flex; gap:8px; margin: 22px 0 24px; align-items:flex-end; height: 90px; }
+  .ingot{
+    width: 34px;
+    border-radius: 4px;
+    background: linear-gradient(160deg, #ffe1a3, var(--gold) 45%, var(--gold-dim));
+    box-shadow: inset 0 2px 3px rgba(255,255,255,0.5), 0 6px 14px -6px rgba(245,185,66,0.5);
+    animation: rise 2.6s ease-in-out infinite;
+  }
+  .ingot:nth-child(1){ height: 38%; animation-delay: 0s; }
+  .ingot:nth-child(2){ height: 62%; animation-delay: .15s; }
+  .ingot:nth-child(3){ height: 100%; animation-delay: .3s; background: linear-gradient(160deg, #e3d4ff, var(--violet) 45%, #5b3fd6);}
+  .ingot:nth-child(4){ height: 48%; animation-delay: .45s; }
+  .ingot:nth-child(5){ height: 76%; animation-delay: .6s; }
+  @keyframes rise{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ingot, .logo .cursor{ animation: none; }
+  }
+
+  .stack-foot{
+    display:flex; justify-content:space-between; font-size: 12px; color: var(--text-faint);
+    border-top: 1px solid var(--border); padding-top: 16px;
+  }
+  .stack-foot b{ color: var(--text-muted); font-weight:600; }
+
+  /* SECTIONS */
+  section{ position:relative; z-index:1; padding: 70px 0; }
+  .section-head{ margin-bottom: 44px; max-width: 560px; }
+  .section-head h2{ font-size: 30px; margin-top: 14px; }
+  .section-head p{ color: var(--text-muted); margin-top: 10px; font-size: 15px; }
+
+  /* PACKAGES */
+  .packages{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .pkg{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    display:flex; flex-direction: column;
+    transition: border-color .15s, transform .15s;
+  }
+  .pkg:hover{ border-color: var(--gold-dim); transform: translateY(-3px); }
+  .pkg.featured{
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(245,185,66,0.08), var(--surface) 40%);
+    position: relative;
+  }
+  .pkg.featured::before{
+    content: 'Beliebteste Wahl';
+    position: absolute; top: -12px; left: 24px;
+    background: var(--gold); color:#201404;
+    font-size: 11px; font-weight:700; padding: 4px 10px; border-radius: 6px;
+  }
+  .pkg .amount{ font-family:'Space Grotesk',sans-serif; font-size: 30px; font-weight: 700; }
+  .pkg .amount span{ font-size: 15px; color: var(--text-faint); font-weight: 500; }
+  .pkg .desc{ color: var(--text-muted); font-size: 13px; margin: 6px 0 20px; }
+  .pkg ul{ list-style:none; margin-bottom: 26px; flex-grow: 1; }
+  .pkg li{ font-size: 13px; color: var(--text-muted); padding: 6px 0; display:flex; gap:8px; }
+  .pkg li::before{ content:'+'; color: var(--gold); font-weight:700; }
+
+  /* FEATURES */
+  .features{ display:grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .feature{ padding: 26px 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
+  .feature .icon{
+    width: 38px; height:38px; border-radius: 9px;
+    background: rgba(245,185,66,0.12); color: var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 16px;
+  }
+  .feature h3{ font-size: 16px; margin-bottom: 8px; }
+  .feature p{ font-size: 13.5px; color: var(--text-muted); }
+
+  /* STEPS */
+  .steps{ display:grid; grid-template-columns: repeat(4,1fr); gap: 18px; counter-reset: step; }
+  .step{ position:relative; padding: 24px 20px 20px; border-left: 2px solid var(--border); }
+  .step .num{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; color: var(--gold); font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .step h3{ font-size: 15px; margin-bottom: 6px; }
+  .step p{ font-size: 13px; color: var(--text-muted); }
+
+  /* CTA BAND */
+  .cta-band{
+    background: linear-gradient(135deg, var(--surface-hi), var(--bg-elev));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 48px;
+    display:flex; align-items:center; justify-content:space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .cta-band h2{ font-size: 26px; max-width: 420px; }
+  .cta-band p{ color: var(--text-muted); margin-top:8px; font-size: 14px; }
+
+  footer{
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    position: relative; z-index: 1;
+  }
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 16px; }
+  .footer-links{ display:flex; gap: 22px; }
+  .footer-links a{ font-size: 13px; color: var(--text-muted); }
+  .footer-links a:hover{ color: var(--text); }
+  .copyright{ font-size: 12px; color: var(--text-faint); }
+
+  @media (max-width: 860px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .packages, .features{ grid-template-columns: 1fr 1fr; }
+    .steps{ grid-template-columns: 1fr 1fr; }
+    .nav-links{ display:none; }
+    .hero h1{ font-size: 36px; }
+  }
+  @media (max-width: 540px){
+    .packages, .features, .steps{ grid-template-columns: 1fr; }
+    .cta-band{ flex-direction: column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">einzahlen<span class="cursor">_</span></div>
+    <div class="nav-links">
+      <a href="#pakete">Pakete</a>
+      <a href="#ablauf">Ablauf</a>
+      <a href="#vorteile">Vorteile</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pakete" class="btn btn-primary">Jetzt einzahlen</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">GUTHABEN &amp; AUFLADEN</span>
+      <h1>Dein Guthaben.<br>Ohne <span class="hl">Umwege</span> aufgeladen.</h1>
+      <p class="lead">Wähle ein Paket, bezahl sicher und dein Guthaben ist in Sekunden auf deinem Account — direkt einsetzbar im Spiel.</p>
+      <div class="hero-cta">
+        <a href="#pakete" class="btn btn-primary">Paket wählen →</a>
+        <a href="#ablauf" class="btn btn-ghost">Wie funktioniert's?</a>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4z" stroke="#f5b942" stroke-width="1.6"/></svg>
+          SSL-verschlüsselte Zahlung
+        </div>
+        <div class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 6v6l4 2" stroke="#f5b942" stroke-width="1.6"/><circle cx="12" cy="12" r="9" stroke="#f5b942" stroke-width="1.6"/></svg>
+          Gutschrift in unter 60s
+        </div>
+      </div>
+    </div>
+
+    <div class="stack-card">
+      <div class="label">Heute bereits eingezahlt</div>
+      <div class="stack-total" id="liveTotal">€ 0<span class="unit">von der Community</span></div>
+      <div class="ingots">
+        <div class="ingot"></div>
+        <div class="ingot"></div>
+        <div class="ingot"></div>
+        <div class="ingot"></div>
+        <div class="ingot"></div>
+      </div>
+      <div class="stack-foot">
+        <span><b>1.204</b> Einzahlungen heute</span>
+        <span>Ø <b>60s</b> Bearbeitung</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pakete">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">PAKETE</span>
+      <h2>Wähl dein Guthaben-Paket</h2>
+      <p>Jedes Paket wird sofort nach Zahlungseingang gutgeschrieben. Kein Warten, kein Ticket nötig.</p>
+    </div>
+    <div class="packages">
+      <div class="pkg">
+        <div class="amount">€5 <span>Starter</span></div>
+        <div class="desc">Für den schnellen Einstieg.</div>
+        <ul>
+          <li>500 Guthaben-Punkte</li>
+          <li>Sofortige Gutschrift</li>
+          <li>Einmalige Zahlung</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Auswählen</a>
+      </div>
+      <div class="pkg featured">
+        <div class="amount">€20 <span>Plus</span></div>
+        <div class="desc">Das beste Verhältnis für aktive Spieler.</div>
+        <ul>
+          <li>2.200 Guthaben-Punkte</li>
+          <li>+10% Bonus-Guthaben</li>
+          <li>Sofortige Gutschrift</li>
+          <li>Prioritäts-Support</li>
+        </ul>
+        <a href="#" class="btn btn-primary">Auswählen</a>
+      </div>
+      <div class="pkg">
+        <div class="amount">€50 <span>Pro</span></div>
+        <div class="desc">Für alle, die langfristig planen.</div>
+        <ul>
+          <li>5.750 Guthaben-Punkte</li>
+          <li>+15% Bonus-Guthaben</li>
+          <li>Sofortige Gutschrift</li>
+          <li>Exklusives Profil-Abzeichen</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Auswählen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ablauf">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">ABLAUF</span>
+      <h2>In vier Schritten zum Guthaben</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Paket wählen</h3>
+        <p>Entscheide dich für die passende Guthabengröße.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Account angeben</h3>
+        <p>Trag deinen Benutzernamen für die Zuordnung ein.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Sicher bezahlen</h3>
+        <p>Zahlung über einen verschlüsselten Anbieter deiner Wahl.</p>
+      </div>
+      <div class="step">
+        <div class="num">04</div>
+        <h3>Guthaben nutzen</h3>
+        <p>Dein Guthaben steht sofort im Account bereit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vorteile">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">VORTEILE</span>
+      <h2>Warum einzahlen_</h2>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4z" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Sichere Zahlung</h3>
+        <p>Alle Transaktionen laufen verschlüsselt über geprüfte Zahlungsanbieter.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Sofortige Gutschrift</h3>
+        <p>Kein manuelles Warten — dein Guthaben ist im Schnitt in unter einer Minute da.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M4 6h16M4 18h10" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Klare Übersicht</h3>
+        <p>Jede Einzahlung ist im Profil nachvollziehbar, jederzeit einsehbar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h2>Bereit, dein Guthaben aufzuladen?</h2>
+        <p>Wähl ein Paket und leg direkt los — es dauert weniger als zwei Minuten.</p>
+      </div>
+      <a href="#pakete" class="btn btn-primary">Zu den Paketen →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="logo">einzahlen<span class="cursor">_</span></div>
+    <div class="footer-links">
+      <a href="#">AGB</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">Support</a>
+    </div>
+    <div class="copyright">© 2026 einzahlen_ — Alle Rechte vorbehalten.</div>
+  </div>
+</footer>
+
+<script>
+  // Animated counter for the "live total" signature element
+  (function(){
+    const el = document.getElementById('liveTotal');
+    const target = 48260;
+    let current = 0;
+    const duration = 1600;
+    const start = performance.now();
+    function fmt(n){
+      return '€ ' + Math.round(n).toLocaleString('de-DE');
+    }
+    function frame(t){
+      const progress = Math.min((t - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      current = target * eased;
+      el.innerHTML = fmt(current) + '<span class="unit">von der Community</span>';
+      if(progress < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+
+</body>
+</html>
